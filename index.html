@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Kambal Dost — blanket drive coordinator for winter volunteers in Mumbai.">
+<title>Kambal Dost — Blanket Drive Coordinator</title>
+<style>
+  :root{
+    --ink:#17233b; --muted:#68738c; --paper:#fffaf2; --card:#ffffff;
+    --navy:#14264c; --navy2:#1d3a73; --saffron:#f59e0b; --saffron2:#f97316;
+    --teal:#0f766e; --green:#15803d; --red:#dc2626; --amber:#d97706;
+    --line:#e8dfd2; --soft:#fff3df; --radius:18px;
+    --shadow:0 10px 30px rgba(20,38,76,.10);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--ink);
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(700px 380px at 110% -80px, rgba(245,158,11,.28), transparent 60%),
+      radial-gradient(600px 340px at -120px 220px, rgba(15,118,110,.16), transparent 60%),
+      var(--paper);
+    min-height:100vh;
+  }
+  a{color:inherit}
+  button,input,select,textarea{font:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px 96px}
+
+  /* ---------- Header ---------- */
+  header.hero{
+    margin:16px auto 0; max-width:1080px; padding:0 16px;
+  }
+  .hero-card{
+    position:relative; overflow:hidden; border-radius:26px; color:#fff;
+    background:linear-gradient(135deg,var(--navy) 0%,var(--navy2) 55%,#0f766e 130%);
+    padding:26px 22px 22px; box-shadow:var(--shadow);
+  }
+  .hero-card::after{
+    content:"❄ ❄ ❄"; position:absolute; right:14px; top:10px;
+    font-size:22px; letter-spacing:10px; opacity:.35;
+  }
+  .badge{
+    display:inline-flex; gap:6px; align-items:center;
+    background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25);
+    padding:5px 11px; border-radius:999px; font-size:12px; font-weight:700;
+    letter-spacing:.04em; text-transform:uppercase;
+  }
+  h1{margin:12px 0 4px;font-size:clamp(34px,7vw,54px);line-height:1.02;letter-spacing:-.02em}
+  h1 .accent{color:#fbbf24}
+  .tagline{margin:0;max-width:620px;color:#dbe7ff;font-size:clamp(15px,2.6vw,18px);line-height:1.5}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+  .btn{
+    border:0; cursor:pointer; border-radius:999px; padding:11px 18px;
+    font-weight:800; font-size:14px; display:inline-flex; align-items:center; gap:8px;
+    transition:transform .12s ease, box-shadow .12s ease, background .12s ease;
+    text-decoration:none;
+  }
+  .btn:active{transform:scale(.97)}
+  .btn-saffron{background:linear-gradient(135deg,var(--saffron),var(--saffron2));color:#fff;box-shadow:0 8px 20px rgba(249,115,22,.35)}
+  .btn-ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.35)}
+  .btn-navy{background:var(--navy);color:#fff}
+  .btn-soft{background:var(--soft);color:#9a5b00;border:1px solid #f3ddba}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+  .btn-sm{padding:8px 13px;font-size:13px}
+  .btn-danger{background:#fef2f2;color:var(--red);border:1px solid #fecaca}
+
+  /* ---------- Dashboard ---------- */
+  .stats{
+    display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin:18px 0 6px;
+  }
+  @media(min-width:760px){.stats{grid-template-columns:repeat(4,1fr)}}
+  .stat{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px; box-shadow:var(--shadow);
+  }
+  .stat .num{font-size:32px;font-weight:900;letter-spacing:-.02em;line-height:1}
+  .stat .lbl{margin-top:6px;color:var(--muted);font-size:13px;font-weight:700}
+  .stat .sub{color:var(--muted);font-size:12px;margin-top:2px}
+  .progress-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);margin-top:12px;
+  }
+  .progress-head{display:flex;justify-content:space-between;gap:10px;font-weight:800;font-size:14px}
+  .progress-head span:last-child{color:var(--teal)}
+  .bar{height:14px;background:#f1e7d7;border-radius:999px;overflow:hidden;margin-top:10px}
+  .bar > div{
+    height:100%;width:0%;border-radius:999px;
+    background:linear-gradient(90deg,var(--teal),#22c55e,var(--saffron));
+    transition:width .5s ease;
+  }
+  .progress-note{color:var(--muted);font-size:13px;margin:8px 0 0}
+
+  /* ---------- Layout ---------- */
+  .grid{display:grid;gap:18px;margin-top:22px}
+  @media(min-width:920px){.grid{grid-template-columns:380px 1fr;align-items:start}}
+  .panel{
+    background:var(--card);border:1px solid var(--line);border-radius:22px;
+    padding:20px;box-shadow:var(--shadow);
+  }
+  .panel h2{margin:0 0 4px;font-size:21px;letter-spacing:-.01em}
+  .panel .hint{margin:0 0 16px;color:var(--muted);font-size:13.5px;line-height:1.5}
+  @media(min-width:920px){.panel.form-panel{position:sticky;top:16px}}
+
+  label{display:block;font-size:13px;font-weight:800;margin:14px 0 6px}
+  label .opt{color:var(--muted);font-weight:600}
+  input[type=text],input[type=tel],input[type=number],input[type=search],select,textarea{
+    width:100%;padding:12px 13px;border:1.5px solid var(--line);border-radius:12px;
+    background:#fffdf8;color:var(--ink);outline:none;
+  }
+  textarea{resize:vertical;min-height:64px}
+  input:focus,select:focus,textarea:focus{border-color:var(--saffron);box-shadow:0 0 0 3px rgba(245,158,11,.18)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .form-actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .form-actions .btn{flex:1;justify-content:center}
+
+  /* ---------- Filters ---------- */
+  .filters{display:grid;gap:10px;margin-bottom:6px}
+  @media(min-width:640px){.filters{grid-template-columns:1.4fr 1fr 1fr}}
+  .filters label{margin-top:0}
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 4px}
+  .count-line{color:var(--muted);font-size:13px;font-weight:700;margin:10px 0 0}
+
+  /* ---------- Area groups & cards ---------- */
+  .area-group{margin-top:22px}
+  .area-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    padding:0 2px 10px;border-bottom:2px dashed var(--line);margin-bottom:12px;
+  }
+  .area-head h3{margin:0;font-size:19px}
+  .area-meta{color:var(--muted);font-size:13px;font-weight:700}
+  .cards{display:grid;gap:12px}
+  @media(min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+  .point{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .point::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--saffron)}
+  .point.done::before{background:var(--green)}
+  .point.done{opacity:.82}
+  .point-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .point h4{margin:0;font-size:17px;line-height:1.3}
+  .addr{color:var(--muted);font-size:13.5px;line-height:1.5;margin:6px 0 0}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .chip{
+    font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;
+    background:var(--soft);color:#9a5b00;border:1px solid #f3ddba;
+  }
+  .chip.area{background:#e0f2f1;color:var(--teal);border-color:#bfe6e1}
+  .chip.need{background:#e8eefc;color:var(--navy2);border-color:#c9d7f5}
+  .chip.p-high{background:#fef2f2;color:var(--red);border-color:#fecaca}
+  .chip.p-medium{background:#fffbeb;color:var(--amber);border-color:#fde68a}
+  .chip.p-low{background:#f0fdf4;color:var(--green);border-color:#bbf7d0}
+  .chip.status-done{background:#dcfce7;color:var(--green);border-color:#86efac}
+  .chip.status-pending{background:#fff7ed;color:var(--saffron2);border-color:#fed7aa}
+  .phone{font-size:13px;margin-top:8px}
+  .phone a{color:var(--navy2);font-weight:700;text-decoration:none}
+  .point-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .point-actions .btn{flex:1;justify-content:center;min-width:120px}
+
+  .empty{
+    text-align:center;padding:38px 18px;color:var(--muted);
+    border:2px dashed var(--line);border-radius:var(--radius);background:#fffdf8;margin-top:16px;
+  }
+  .empty .big{font-size:40px}
+  .empty p{margin:8px 0 0;line-height:1.5}
+
+  /* ---------- How it works / footer ---------- */
+  .how{margin-top:26px}
+  .steps{display:grid;gap:12px;margin-top:14px}
+  @media(min-width:760px){.steps{grid-template-columns:repeat(3,1fr)}}
+  .step{background:#fffdf8;border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .step .n{
+    width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    background:linear-gradient(135deg,var(--saffron),var(--saffron2));color:#fff;font-weight:900;
+  }
+  .step h4{margin:10px 0 4px;font-size:15.5px}
+  .step p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.55}
+  footer{max-width:1080px;margin:0 auto;padding:0 16px 34px;color:var(--muted);font-size:13px;line-height:1.6}
+  .aws-line{
+    background:var(--navy);color:#dbe7ff;border-radius:var(--radius);padding:16px 18px;margin-top:22px;
+    font-size:13.5px;line-height:1.65;
+  }
+  .aws-line b{color:#fbbf24}
+
+  /* ---------- Toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:22px;transform:translate(-50%,80px);
+    background:var(--navy);color:#fff;padding:13px 20px;border-radius:999px;
+    font-weight:700;font-size:14px;box-shadow:0 16px 40px rgba(0,0,0,.28);
+    transition:transform .3s ease;z-index:50;max-width:92vw;text-align:center;
+  }
+  #toast.show{transform:translate(-50%,0)}
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .chip.vol{background:#ede9fe;color:#6d28d9;border-color:#ddd6fe}
+  .proof{font-size:13px;margin-top:8px;color:var(--teal);background:#f0fdfa;border:1px solid #ccfbf1;border-radius:10px;padding:8px 10px;line-height:1.5}
+  .alert-card{border:1.5px solid #fecaca;background:#fff7f7}
+  .alert-item{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px dashed #fecaca;font-size:14px}
+  .alert-item:last-child{border-bottom:0}
+  .stock-warn{color:var(--red);font-weight:800}
+  .stock-ok{color:var(--green);font-weight:800}
+  .chart-row{display:grid;grid-template-columns:110px 1fr 64px;gap:10px;align-items:center;margin-top:12px;font-size:13px;font-weight:700}
+  .chart-bar{height:16px;background:#f1e7d7;border-radius:999px;overflow:hidden}
+  .chart-bar>div{height:100%;background:linear-gradient(90deg,var(--navy2),var(--teal));border-radius:999px;transition:width .5s}
+  .route-list{margin:12px 0 0;padding-left:22px;line-height:1.9;font-size:14.5px}
+  .route-list li{padding:4px 0;border-bottom:1px dashed var(--line)}
+  .section-gap{margin-top:18px}
+  .weather-strip{margin-top:16px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);border-radius:14px;padding:11px 14px;font-size:14px;line-height:1.55;color:#eaf1ff}
+  .weather-strip b{color:#fbbf24}
+  .weather-strip.cold{background:rgba(220,38,38,.28);border-color:rgba(254,202,202,.7)}
+  body.cold-night #alertsSection{border:2.5px solid var(--red);box-shadow:0 0 0 4px rgba(220,38,38,.16),var(--shadow)}
+  body.cold-night #stockWarning{font-size:15px}
+  .btn-icon{padding:9px 12px;min-width:42px;justify-content:center}
+  .tools-box{margin-top:14px;border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;background:#fffdf8}
+  .tools-box summary{cursor:pointer;font-weight:900;color:var(--navy)}
+  .tools-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .card-tools{display:inline-block}
+  .card-tools summary{cursor:pointer;list-style:none;font-weight:800;font-size:13px;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--navy)}
+  .card-tools summary::-webkit-details-marker{display:none}
+  .card-tools .tools-actions{margin-top:8px}
+  .point-actions .maps-pin{flex:0 0 auto;min-width:0}
+  .point-actions .deliver-btn{flex:1}
+  @media(min-width:640px){.filters{grid-template-columns:1.3fr 1fr 1fr 1fr}}
+  @media print{
+    header.hero,.form-panel,.toolbar,.filters,.how,footer,#toast,.hero-actions,.point-actions,.tools-box,.card-tools{display:none!important}
+    body{background:#fff}.wrap{padding-bottom:0}.panel,.stat,.progress-card{box-shadow:none;break-inside:avoid}
+    #routeSection{border:2px solid #000}
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-card">
+    <span class="badge">❄ Winter Hacks · Bharat Builds Tour</span>
+    <h1>Kambal <span class="accent">Dost</span> 🧣</h1>
+    <p class="tagline">
+      Blanket-drive coordinator for winter volunteers.
+      <b>Har gali, har kambal — sahi jagah, sahi time.</b>
+      Add delivery points, group them area-wise, track what is delivered,
+      and share the route on WhatsApp in one tap.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-saffron" href="#add-point" data-i18n="addPoint">➕ Add delivery point</a>
+      <button class="btn btn-ghost" id="langBtn" type="button">🌐 हिंदी / English</button>
+      <button class="btn btn-ghost" id="shareAllBtn" type="button" data-i18n="shareRoute">💬 WhatsApp pending route</button>
+      <button class="btn btn-ghost" id="mapsAllBtn" type="button" data-i18n="mapsRoute">🗺️ Open Route in Maps</button>
+    </div>
+    <div class="weather-strip" id="weatherStrip" aria-live="polite">🌙 Mumbai tonight temperature load ho raha hai…</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- Dashboard -->
+  <section aria-label="Drive dashboard">
+    <div class="stats">
+      <div class="stat">
+        <div class="num" id="statPoints">0</div>
+        <div class="lbl" data-i18n="points">📍 Delivery points</div>
+        <div class="sub">Jagah jahan kambal jayega</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statNeeded">0</div>
+        <div class="lbl" data-i18n="needed">🧣 Blankets needed</div>
+        <div class="sub">Total kambal chahiye</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statDelivered" style="color:var(--green)">0</div>
+        <div class="lbl" data-i18n="delivered">✅ Delivered</div>
+        <div class="sub">Pahunch gaya</div>
+      </div>
+      <div class="stat">
+        <div class="num" id="statPending" style="color:var(--saffron2)">0</div>
+        <div class="lbl" data-i18n="pending">⏳ Pending</div>
+        <div class="sub">Abhi baki hai</div>
+      </div>
+    </div>
+    <div class="progress-card">
+      <div class="progress-head">
+        <span data-i18n="progress">Drive progress · Kitna ho gaya?</span>
+        <span id="progressPct">0%</span>
+      </div>
+      <div class="bar" role="progressbar" aria-label="Blankets delivered progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBarWrap">
+        <div id="progressBar"></div>
+      </div>
+      <p class="progress-note" id="progressNote">Pehla point add karo, drive shuru karo. 💪</p>
+    </div>
+  </section>
+
+  <section class="panel section-gap alert-card" id="alertsSection" aria-label="Urgent alerts">
+    <h2 data-i18n="alertsTitle">🚨 Urgent alerts · Pehle ye karo</h2>
+    <div id="alertsList"></div>
+  </section>
+
+  <div class="grid">
+    <!-- Add / edit form -->
+    <section class="panel form-panel" id="add-point" aria-label="Add delivery point">
+      <h2 id="formTitle" data-i18n="formTitle">➕ Naya point add karo</h2>
+      <p class="hint" data-i18n="formHint">Add a place where blankets are needed. Data is saved on this device automatically — refresh karne par bhi rahega.</p>
+      <form id="pointForm" novalidate>
+        <input type="hidden" id="fId">
+        <label for="fName" data-i18n="nameLabel">Name / Naam *</label>
+        <input type="text" id="fName" placeholder="e.g. Raju bhai — footpath group" required autocomplete="off">
+
+        <div class="row2">
+          <div>
+            <label for="fArea" data-i18n="areaLabel">Area / Ilaaka *</label>
+            <input type="text" id="fArea" list="areaList" placeholder="e.g. Malad East" required autocomplete="off">
+            <datalist id="areaList"></datalist>
+          </div>
+          <div>
+            <label for="fBlankets" data-i18n="blanketsLabel">Blankets / Kambal *</label>
+            <input type="number" id="fBlankets" min="1" max="10000" step="1" value="10" required>
+          </div>
+        </div>
+
+        <label for="fAddress" data-i18n="addressLabel">Address / Pata *</label>
+        <textarea id="fAddress" placeholder="Landmark ke saath likho — e.g. Near station bridge, opp. tea stall" required></textarea>
+
+        <div class="row2">
+          <div>
+            <label for="fPriority" data-i18n="priorityLabel">Priority</label>
+            <select id="fPriority">
+              <option value="high">🔴 High — pehle ye</option>
+              <option value="medium" selected>🟡 Medium</option>
+              <option value="low">🟢 Low</option>
+            </select>
+          </div>
+          <div>
+            <label for="fPhone" data-i18n="phoneLabel">Phone (optional)</label>
+            <input type="tel" id="fPhone" placeholder="98XXXXXXXX" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="row2">
+          <div>
+            <label for="fVolunteer" data-i18n="volunteerLabel">Volunteer (assigned)</label>
+            <input type="text" id="fVolunteer" list="volList" placeholder="e.g. Ahmed" autocomplete="off">
+            <datalist id="volList"></datalist>
+          </div>
+          <div>
+            <label for="fProof" data-i18n="proofLabel">Delivery proof note (optional)</label>
+            <input type="text" id="fProof" placeholder="e.g. Photo liya, Raju bhai ko diya" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button class="btn btn-saffron" type="submit" id="submitBtn">Add point ✓</button>
+          <button class="btn btn-outline" type="button" id="cancelEditBtn" hidden data-i18n="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- List -->
+    <section class="panel" aria-label="Delivery points list">
+      <h2 data-i18n="routeListTitle">📋 Aaj ka route · Today's points</h2>
+      <p class="hint" data-i18n="listHint">Points are grouped area-wise so one volunteer can cover one ilaaka. Search ya filter karke jaldi dhundho.</p>
+
+      <div class="filters">
+        <div>
+          <label for="searchInput" data-i18n="searchLabel">🔍 Search</label>
+          <input type="search" id="searchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Name, area, address…">
+        </div>
+        <div>
+          <label for="statusFilter" data-i18n="statusLabel">Status</label>
+          <select id="statusFilter">
+            <option value="all">All · Sab</option>
+            <option value="pending">⏳ Pending</option>
+            <option value="delivered">✅ Delivered</option>
+          </select>
+        </div>
+        <div>
+          <label for="volunteerFilter" data-i18n="volunteerLabel2">Volunteer</label>
+          <select id="volunteerFilter"><option value="all">All · Sab</option></select>
+        </div>
+        <div>
+          <label for="priorityFilter" data-i18n="priorityLabel2">Priority</label>
+          <select id="priorityFilter">
+            <option value="all">All · Sab</option>
+            <option value="high">🔴 High</option>
+            <option value="medium">🟡 Medium</option>
+            <option value="low">🟢 Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn btn-green btn-sm" id="sharePendingBtn" type="button" data-i18n="shareRoute">💬 WhatsApp pending route</button>
+        <button class="btn btn-navy btn-sm" id="mapsPendingBtn" type="button" data-i18n="mapsRoute">🗺️ Open Route in Maps</button>
+        <button class="btn btn-soft btn-sm btn-icon" id="copyRouteBtn" type="button" title="Copy route text" aria-label="Copy route text">📋</button>
+      </div>
+      <details class="tools-box" id="toolsBox">
+        <summary data-i18n="toolsTitle">🧰 Tools · CSV, print, sample data</summary>
+        <p class="hint" data-i18n="toolsHint" style="margin:10px 0 0">Secondary tools — roz ke route ke liye upar wale buttons kaafi hain.</p>
+        <div class="tools-actions">
+          <button class="btn btn-outline btn-sm" id="exportBtn" type="button" data-i18n="exportCsv">⬇ Export CSV</button>
+          <button class="btn btn-outline btn-sm" id="printBtn" type="button" data-i18n="printBtn">🖨 Print route sheet</button>
+          <button class="btn btn-outline btn-sm" id="resetBtn" type="button" data-i18n="loadSample">↺ Load sample data / Reset</button>
+        </div>
+      </details>
+      <p class="count-line" id="countLine" aria-live="polite"></p>
+
+      <div id="groups"></div>
+      <div class="empty" id="emptyState" hidden>
+        <div class="big">🧣</div>
+        <p data-i18n="emptyText">Koi point nahi mila. Search/filter badlo, ya naya point add karo.</p>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel section-gap" aria-label="Blanket stock inventory">
+    <h2 data-i18n="stockTitle">🧺 Blanket stock · Kambal stock</h2>
+    <p class="hint" data-i18n="stockHint">Total stock daalo — remaining apne aap calculate hoga (stock − delivered).</p>
+    <div class="row2">
+      <div><label for="stockInput" data-i18n="totalStock">Total stock</label>
+      <input type="number" id="stockInput" min="0" step="1" value="200"></div>
+      <div><label data-i18n="remaining">Remaining stock</label>
+      <div class="num" id="stockRemaining" style="font-size:30px;font-weight:900">—</div></div>
+    </div>
+    <p id="stockWarning" aria-live="polite"></p>
+  </section>
+
+  <section class="panel section-gap" aria-label="Area progress chart">
+    <h2 data-i18n="chartTitle">📊 Area progress</h2>
+    <p class="hint" data-i18n="chartHint">Har area mein kitne blankets delivered hue.</p>
+    <div id="areaChart"></div>
+  </section>
+
+  <section class="panel section-gap" id="routeSection" aria-label="Suggested route order">
+    <h2 data-i18n="routeTitle">🧭 Suggested route order</h2>
+    <p class="hint" data-i18n="routeHint">Pending points — high priority pehle, phir area-wise. Isi order mein jao.</p>
+    <ol class="route-list" id="routeOrder"></ol>
+  </section>
+
+  <!-- How it works -->
+  <section class="panel how" aria-label="How Kambal Dost works">
+    <h2 data-i18n="howTitle">Kaise kaam karta hai? · How it works</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h4>Point add karo</h4>
+        <p>Volunteer notes a place, area, landmark address and how many blankets are needed — spreadsheet aur chat messages ki jhanjhat khatm.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h4>Area-wise route banao</h4>
+        <p>Points auto-group by ilaaka. One volunteer takes Malad, another Andheri — no two teams reach the same footpath twice.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h4>WhatsApp par share karo</h4>
+        <p>One tap sends the pending route to the volunteer group — Google Maps multi-stop route link ke saath. Header mein Mumbai ki aaj raat ki live temperature bhi dikhti hai, taaki thand zyada ho toh urgent points pehle hon. Delivered mark karte hi dashboard update ho jata hai.</p>
+      </div>
+    </div>
+    <div class="aws-line">
+      <b>Built on AWS:</b> this page is designed to be hosted on <b>Amazon S3 + CloudFront</b>,
+      with an <b>API Gateway + Lambda</b> backend storing points in <b>DynamoDB</b> so every
+      volunteer's phone sees the same live list. The full SAM template is in this repo
+      (<code>template.yaml</code>). The demo build keeps data in your browser (localStorage)
+      so it works anywhere, even offline at a distribution spot.
+    </div>
+  </section>
+</main>
+
+<footer>
+  Kambal Dost — made for Winter Hacks (Bharat Builds Tour) by Ahmed Khan, Mumbai.
+  Sample points are fictional demo data. Kisi ki madad karna hai toh pehle izzat, phir kambal. ❤️
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+
+/* ============================================================
+   Kambal Dost — blanket drive coordinator
+   Demo build: localStorage persistence.
+   Production path: swap the store functions below with fetch()
+   calls to the API Gateway + Lambda + DynamoDB backend
+   defined in template.yaml (same data shape).
+   ============================================================ */
+
+var STORAGE_KEY = "kambal-dost-points-v3";
+var STOCK_KEY = "kambal-dost-stock-v1";
+var LANG_KEY = "kambal-dost-lang-v1";
+var SAMPLE_VOLUNTEERS = {s1:"Ahmed",s2:"Ahmed",s3:"Saif",s4:"Ammar",s5:"Saif",s6:"Rayyan",s7:"Ammar",s8:"Ahmed"};
+
+var SAMPLE_POINTS = [
+  { id:"s1", name:"Dadar TT footpath families", area:"Dadar",
+    address:"Footpath near Dadar TT station entrance, Dadar East, Mumbai",
+    blankets:25, priority:"high", phone:"", status:"pending" },
+  { id:"s2", name:"Bandra Terminus waiting families", area:"Bandra East",
+    address:"Outside Bandra Terminus, near the auto stand, Bandra East, Mumbai",
+    blankets:18, priority:"high", phone:"", status:"pending" },
+  { id:"s3", name:"Kurla West station footpath group", area:"Kurla West",
+    address:"Footpath outside Kurla West station, near the bus stop, Kurla West, Mumbai",
+    blankets:20, priority:"medium", phone:"", status:"pending" },
+  { id:"s4", name:"CSMT outside waiting families", area:"CSMT / Fort",
+    address:"Footpath outside CSMT station, near the taxi stand, Fort, Mumbai",
+    blankets:15, priority:"high", phone:"", status:"pending" },
+  { id:"s5", name:"Andheri Station west footpath", area:"Andheri West",
+    address:"Footpath near Andheri Station west exit, Andheri West, Mumbai",
+    blankets:22, priority:"medium", phone:"", status:"pending" },
+  { id:"s6", name:"Station bridge footpath group", area:"Malad East",
+    address:"Under the Malad station foot-over bridge, near the tea stall, Malad East, Mumbai",
+    blankets:25, priority:"high", phone:"", status:"pending" },
+  { id:"s7", name:"Night shelter — community hall", area:"Malad East",
+    address:"Community hall behind the municipal school, Kurar Village, Malad East, Mumbai",
+    blankets:40, priority:"medium", phone:"", status:"delivered" },
+  { id:"s8", name:"Hospital gate patients' relatives", area:"Parel",
+    address:"Footpath outside the hospital gate, Parel, Mumbai",
+    blankets:12, priority:"high", phone:"", status:"pending" }
+];
+
+/* ---------- Store (localStorage; swap for API calls in prod) ---------- */
+function loadPoints() {
+  try {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(SAMPLE_POINTS));
+      return SAMPLE_POINTS.slice();
+    }
+    var parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    return SAMPLE_POINTS.slice();
+  }
+}
+function savePoints() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(points)); } catch (e) { /* storage full/blocked */ }
+}
+
+var points = loadPoints().map(function(p){
+  if(!p.volunteer && SAMPLE_VOLUNTEERS[p.id]) p.volunteer = SAMPLE_VOLUNTEERS[p.id];
+  if(p.status==="delivered" && !p.deliveredAt) p.deliveredAt = new Date().toISOString();
+  if(p.status==="delivered" && !p.proofNote) p.proofNote = "Sample delivery confirmed";
+  return p;
+});
+var stockTotal = parseInt(localStorage.getItem(STOCK_KEY) || "200", 10);
+if (isNaN(stockTotal) || stockTotal < 0) stockTotal = 200;
+var lang = localStorage.getItem(LANG_KEY) || "en";
+var coldNight = false;
+var tonightMinTemp = null;
+var I18N = {
+  en:{addPoint:"➕ Add delivery point",shareRoute:"💬 WhatsApp pending route",mapsRoute:"🗺️ Open Route in Maps",points:"📍 Delivery points",needed:"🧣 Blankets needed",delivered:"✅ Delivered",pending:"⏳ Pending",progress:"Drive progress · Kitna ho gaya?",stockTitle:"🧺 Blanket stock · Kambal stock",stockHint:"Total stock daalo — remaining apne aap calculate hoga (stock − delivered).",totalStock:"Total stock",remaining:"Remaining stock",alertsTitle:"🚨 Urgent alerts · Pehle ye karo",chartTitle:"📊 Area progress",chartHint:"Har area mein kitne blankets delivered hue.",routeTitle:"🧭 Suggested route order",routeHint:"Pending points — high priority pehle, phir area-wise. Isi order mein jao. Maps route top 8 pending points ka banta hai.",printBtn:"🖨 Print route sheet",formTitle:"➕ Naya point add karo",formHint:"Add a place where blankets are needed. Data is saved on this device automatically — refresh karne par bhi rahega.",nameLabel:"Name / Naam *",areaLabel:"Area / Ilaaka *",blanketsLabel:"Blankets / Kambal *",addressLabel:"Address / Pata *",priorityLabel:"Priority",phoneLabel:"Phone (optional)",volunteerLabel:"Volunteer (assigned)",proofLabel:"Delivery proof note (optional)",cancelBtn:"Cancel",routeListTitle:"📋 Aaj ka route · Today's points",listHint:"Points are grouped area-wise so one volunteer can cover one ilaaka. Search ya filter karke jaldi dhundho.",searchLabel:"🔍 Search",searchPlaceholder:"Name, area, address…",statusLabel:"Status",volunteerLabel2:"Volunteer",priorityLabel2:"Priority",toolsTitle:"🧰 Tools · CSV, print, sample data",toolsHint:"Secondary tools — roz ke route ke liye upar wale buttons kaafi hain.",exportCsv:"⬇ Export CSV",loadSample:"↺ Load sample data / Reset",emptyText:"Koi point nahi mila. Search/filter badlo, ya naya point add karo.",howTitle:"Kaise kaam karta hai? · How it works",submitAdd:"Add point ✓",saveChanges:"Save changes ✓",editTitle:"✏️ Point edit karo",deliveredBtn:"✅ Delivered ho gaya",pendingBtn:"↩ Mark pending",editBtn:"✏️ Edit",deleteBtn:"🗑 Delete",toolsBtn:"⋯ Tools",mapsPin:"📍 Maps",statusDelivered:"✅ Delivered",statusPending:"⏳ Pending",showing:"Showing",ofPoints:"of",pointsWord:"points"},
+  hi:{addPoint:"➕ नया पॉइंट जोड़ो",shareRoute:"💬 व्हाट्सऐप बाकी रूट",mapsRoute:"🗺️ मैप्स में रूट खोलो",points:"📍 डिलीवरी पॉइंट",needed:"🧣 कंबल चाहिए",delivered:"✅ पहुँच गया",pending:"⏳ बाकी है",progress:"ड्राइव प्रगति · कितना हो गया?",stockTitle:"🧺 कंबल स्टॉक",stockHint:"कुल स्टॉक डालो — बचा हुआ अपने आप निकलेगा (स्टॉक − पहुँचाया)।",totalStock:"कुल स्टॉक",remaining:"बचा हुआ स्टॉक",alertsTitle:"🚨 ज़रूरी अलर्ट · पहले ये करो",chartTitle:"📊 इलाक़ा प्रगति",chartHint:"हर इलाक़े में कितने कंबल पहुँचे।",routeTitle:"🧭 सुझाया रूट क्रम",routeHint:"बाकी पॉइंट — पहले ज़रूरी, फिर इलाक़ा-वार। इसी क्रम में जाओ। मैप्स रूट पहले 8 बाकी पॉइंट का बनता है।",printBtn:"🖨 रूट शीट छापो",formTitle:"➕ नया पॉइंट जोड़ो",formHint:"जहाँ कंबल चाहिए वह जगह जोड़ो। डेटा इस डिवाइस पर अपने आप सेव होता है — रिफ़्रेश करने पर भी रहेगा।",nameLabel:"नाम *",areaLabel:"इलाक़ा *",blanketsLabel:"कंबल *",addressLabel:"पता *",priorityLabel:"प्राथमिकता",phoneLabel:"फ़ोन (वैकल्पिक)",volunteerLabel:"स्वयंसेवक (दिया गया)",proofLabel:"डिलीवरी प्रमाण नोट (वैकल्पिक)",cancelBtn:"रद्द करो",routeListTitle:"📋 आज का रूट",listHint:"पॉइंट इलाक़ा-वार समूह में हैं ताकि एक स्वयंसेवक एक इलाक़ा ले सके। खोज या फ़िल्टर से जल्दी ढूँढो।",searchLabel:"🔍 खोजो",searchPlaceholder:"नाम, इलाक़ा, पता…",statusLabel:"स्थिति",volunteerLabel2:"स्वयंसेवक",priorityLabel2:"प्राथमिकता",toolsTitle:"🧰 टूल्स · CSV, छपाई, नमूना डेटा",toolsHint:"दूसरे टूल्स — रोज़ के रूट के लिए ऊपर वाले बटन काफ़ी हैं।",exportCsv:"⬇ CSV डाउनलोड करो",loadSample:"↺ नमूना डेटा लोड करो / रीसेट",emptyText:"कोई पॉइंट नहीं मिला। खोज/फ़िल्टर बदलो, या नया पॉइंट जोड़ो।",howTitle:"कैसे काम करता है?",submitAdd:"पॉइंट जोड़ो ✓",saveChanges:"बदलाव सेव करो ✓",editTitle:"✏️ पॉइंट बदलो",deliveredBtn:"✅ पहुँच गया",pendingBtn:"↩ बाकी मार्क करो",editBtn:"✏️ बदलो",deleteBtn:"🗑 हटाओ",toolsBtn:"⋯ टूल्स",mapsPin:"📍 मैप्स",statusDelivered:"✅ पहुँच गया",statusPending:"⏳ बाकी है",showing:"दिख रहे हैं",ofPoints:"में से",pointsWord:"पॉइंट"}
+};
+function t(key){ return (I18N[lang] && I18N[lang][key]) || I18N.en[key] || key; }
+function applyLang(){
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k=el.getAttribute("data-i18n");
+    if(I18N[lang] && I18N[lang][k]) el.textContent=I18N[lang][k];
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(function(el){
+    var k=el.getAttribute("data-i18n-placeholder");
+    if(I18N[lang] && I18N[lang][k]) el.placeholder=I18N[lang][k];
+  });
+  document.documentElement.lang = lang==="hi" ? "hi" : "en";
+  if(!$("fId").value){ $("submitBtn").textContent=t("submitAdd"); }
+}
+
+/* ---------- Helpers ---------- */
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function uid() {
+  return "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2600);
+}
+var PRIORITY_LABEL = { high: "🔴 High", medium: "🟡 Medium", low: "🟢 Low" };
+var PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
+function priorityRank(p) { var v = PRIORITY_ORDER[p && p.priority]; return v === undefined ? 1 : v; }
+
+/* ---------- Google Maps (no API key) ---------- */
+function mapsQuery(p) {
+  var parts = [];
+  if (p.address) parts.push(String(p.address).trim());
+  if (p.area && String(p.address || "").toLowerCase().indexOf(String(p.area).trim().toLowerCase()) === -1) {
+    parts.push(String(p.area).trim());
+  }
+  var joined = parts.join(", ");
+  if (joined.toLowerCase().indexOf("mumbai") === -1) joined += ", Mumbai";
+  return joined;
+}
+function mapsPinUrl(p) {
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(mapsQuery(p));
+}
+function sortedPending(list) {
+  return list.filter(function (p) { return p.status !== "delivered"; }).slice().sort(function (a, b) {
+    var pr = priorityRank(a) - priorityRank(b);
+    if (pr) return pr;
+    var ar = String(a.area || "").localeCompare(String(b.area || ""));
+    if (ar) return ar;
+    return String(a.name || "").localeCompare(String(b.name || ""));
+  });
+}
+function mapsRouteUrl(list) {
+  var top = sortedPending(list).slice(0, 8);
+  if (!top.length) return "";
+  if (top.length === 1) return mapsPinUrl(top[0]);
+  var destination = mapsQuery(top[top.length - 1]);
+  var waypoints = top.slice(0, -1).map(mapsQuery);
+  return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(destination) +
+    "&waypoints=" + waypoints.map(encodeURIComponent).join("%7C") + "&travelmode=driving";
+}
+function openMapsRoute(list) {
+  var url = mapsRouteUrl(list || points);
+  if (!url) { toast("🎉 Koi pending point nahi hai — route ki zaroorat nahi."); return; }
+  window.open(url, "_blank", "noopener");
+}
+
+/* ---------- Live Mumbai night temperature (Open-Meteo, no key) ---------- */
+function parseOpenMeteo(data) {
+  try {
+    var mins = data && data.daily && data.daily.temperature_2m_min;
+    if (!mins || typeof mins[0] !== "number") return null;
+    var current = (data.current && typeof data.current.temperature_2m === "number")
+      ? data.current.temperature_2m : null;
+    return { minTemp: Math.round(mins[0] * 10) / 10, currentTemp: current };
+  } catch (e) { return null; }
+}
+function weatherFallback() {
+  var strip = $("weatherStrip");
+  if (strip) strip.innerHTML = "🌙 Mumbai night temperature abhi load nahi hua (offline ho sakta hai) — urgent points pehle check karo, stock ready rakho.";
+}
+function loadWeather() {
+  var strip = $("weatherStrip");
+  if (!strip || typeof fetch !== "function") { weatherFallback(); return; }
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=19.076&longitude=72.8777" +
+    "&current=temperature_2m&daily=temperature_2m_min&timezone=Asia%2FKolkata&forecast_days=2";
+  var controller = (typeof AbortController !== "undefined") ? new AbortController() : null;
+  var timer = controller ? setTimeout(function () { controller.abort(); }, 6000) : null;
+  fetch(url, controller ? { signal: controller.signal } : undefined)
+    .then(function (r) { if (!r.ok) throw new Error("weather " + r.status); return r.json(); })
+    .then(function (data) {
+      if (timer) clearTimeout(timer);
+      var parsed = parseOpenMeteo(data);
+      if (!parsed) { weatherFallback(); return; }
+      tonightMinTemp = parsed.minTemp;
+      coldNight = parsed.minTemp < 18;
+      document.body.classList.toggle("cold-night", coldNight);
+      strip.classList.toggle("cold", coldNight);
+      strip.innerHTML = "🌙 <b>Mumbai tonight: " + parsed.minTemp + "°C</b> minimum" +
+        (parsed.currentTemp != null ? " · abhi " + Math.round(parsed.currentTemp) + "°C" : "") +
+        (coldNight
+          ? " — ❄️ thand zyada hai! Urgent points pehle karo, blanket stock check karo."
+          : " — halki thand, phir bhi urgent points pehle.") +
+        ' <span style="opacity:.8">(Open-Meteo live)</span>';
+      renderDashboard();
+    })
+    .catch(function () { if (timer) clearTimeout(timer); weatherFallback(); });
+}
+
+/* ---------- Dashboard ---------- */
+function renderDashboard() {
+  var needed = 0, delivered = 0;
+  points.forEach(function (p) {
+    needed += Number(p.blankets) || 0;
+    if (p.status === "delivered") delivered += Number(p.blankets) || 0;
+  });
+  var pending = needed - delivered;
+  var pct = needed > 0 ? Math.round((delivered / needed) * 100) : 0;
+
+  $("statPoints").textContent = points.length;
+  $("statNeeded").textContent = needed;
+  $("statDelivered").textContent = delivered;
+  $("statPending").textContent = pending;
+  $("progressPct").textContent = pct + "%";
+  $("progressBar").style.width = pct + "%";
+  $("progressBarWrap").setAttribute("aria-valuenow", String(pct));
+
+  var note;
+  if (needed === 0) note = "Pehla point add karo, drive shuru karo. 💪";
+  else if (pending === 0) note = "Sab pahunch gaya! 🎉 Har kambal sahi jagah par hai.";
+  else note = delivered + " of " + needed + " blankets delivered · " + pending + " abhi baki hain. Lage raho! 🧣";
+  $("progressNote").textContent = note;
+  var remaining = stockTotal - delivered;
+  $("stockInput").value = stockTotal;
+  $("stockRemaining").textContent = remaining;
+  var warn = $("stockWarning");
+  if (remaining < 0) { warn.className="stock-warn"; warn.textContent="🚨 Stock khatm! Delivered stock se zyada hai — aur blankets lao."; }
+  else if (remaining < pending) { warn.className="stock-warn"; warn.textContent="⚠️ Low stock: bache "+remaining+", pending chahiye "+pending+" — "+(pending-remaining)+" aur blankets arrange karo."; }
+  else { warn.className="stock-ok"; warn.textContent="✅ Stock theek hai — pending ke liye kaafi blankets hain."; }
+  if (coldNight) {
+    warn.textContent += " ❄️ Aaj raat thand zyada hai (" + tonightMinTemp + "°C) — urgent points pehle, stock dobara check karo.";
+    if (remaining >= pending) warn.className = "stock-warn";
+  }
+}
+
+/* ---------- Filtering + grouping ---------- */
+function visiblePoints() {
+  var q = $("searchInput").value.trim().toLowerCase();
+  var status = $("statusFilter").value;
+  var priority = $("priorityFilter").value;
+  var volunteer = $("volunteerFilter").value;
+  return points.filter(function (p) {
+    if (status !== "all" && p.status !== status) return false;
+    if (priority !== "all" && p.priority !== priority) return false;
+    if (volunteer !== "all" && (p.volunteer||"") !== volunteer) return false;
+    if (q) {
+      var hay = (p.name + " " + p.area + " " + p.address + " " + (p.volunteer||"")).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+
+function groupByArea(list) {
+  var groups = {};
+  var order = [];
+  list.forEach(function (p) {
+    var key = (p.area || "Other").trim() || "Other";
+    if (!groups[key]) { groups[key] = []; order.push(key); }
+    groups[key].push(p);
+  });
+  order.sort(function (a, b) { return a.localeCompare(b); });
+  order.forEach(function (key) {
+    groups[key].sort(function (a, b) {
+      if (a.status !== b.status) return a.status === "pending" ? -1 : 1;
+      return priorityRank(a) - priorityRank(b);
+    });
+  });
+  return { groups: groups, order: order };
+}
+
+/* ---------- Render list ---------- */
+function pointCard(p) {
+  var done = p.status === "delivered";
+  var proofHtml = (done && (p.proofNote || p.deliveredAt))
+    ? '<div class="proof">🧾 ' + esc(p.proofNote || "Delivered") +
+      (p.deliveredAt ? '<br>🕒 ' + esc(new Date(p.deliveredAt).toLocaleString("en-IN")) : "") + "</div>"
+    : "";
+  var phoneHtml = p.phone
+    ? '<div class="phone">📞 <a href="tel:' + esc(p.phone.replace(/\s+/g, "")) + '">' + esc(p.phone) + "</a></div>"
+    : "";
+  return '' +
+  '<article class="point' + (done ? " done" : "") + '">' +
+    '<div class="point-top"><h4>' + esc(p.name) + "</h4></div>" +
+    '<p class="addr">📍 ' + esc(p.address) + "</p>" +
+    '<div class="chips">' +
+      '<span class="chip area">' + esc(p.area) + "</span>" +
+      '<span class="chip need">🧣 ' + esc(p.blankets) + " blankets</span>" +
+      '<span class="chip p-' + esc(p.priority) + '">' + (PRIORITY_LABEL[p.priority] || p.priority) + "</span>" +
+      (p.volunteer ? '<span class="chip vol">👤 ' + esc(p.volunteer) + "</span>" : "") +
+      '<span class="chip ' + (done ? "status-done" : "status-pending") + '">' +
+        (done ? t("statusDelivered") : t("statusPending")) + "</span>" +
+    "</div>" +
+    phoneHtml + proofHtml +
+    '<div class="point-actions">' +
+      '<button class="btn btn-sm deliver-btn ' + (done ? "btn-outline" : "btn-green") + '" data-action="toggle" data-id="' + esc(p.id) + '">' +
+        (done ? t("pendingBtn") : t("deliveredBtn")) + "</button>" +
+      '<a class="btn btn-sm btn-outline maps-pin" target="_blank" rel="noopener" href="' + esc(mapsPinUrl(p)) + '">' + t("mapsPin") + "</a>" +
+      '<details class="card-tools"><summary>' + t("toolsBtn") + '</summary><div class="tools-actions">' +
+        '<button class="btn btn-sm btn-soft" data-action="edit" data-id="' + esc(p.id) + '">' + t("editBtn") + '</button>' +
+        '<button class="btn btn-sm btn-danger" data-action="delete" data-id="' + esc(p.id) + '">' + t("deleteBtn") + '</button>' +
+      "</div></details>" +
+    "</div>" +
+  "</article>";
+}
+
+function renderList() {
+  var list = visiblePoints();
+  var grouped = groupByArea(list);
+  var html = "";
+
+  grouped.order.forEach(function (area) {
+    var items = grouped.groups[area];
+    var need = 0, pendingNeed = 0;
+    items.forEach(function (p) {
+      need += Number(p.blankets) || 0;
+      if (p.status !== "delivered") pendingNeed += Number(p.blankets) || 0;
+    });
+    html += '<section class="area-group">' +
+      '<div class="area-head">' +
+        "<div><h3>📍 " + esc(area) + "</h3>" +
+        '<div class="area-meta">' + items.length + " point(s) · " + need + " blankets · " +
+          pendingNeed + " pending</div></div>" +
+        '<button class="btn btn-green btn-sm" data-action="share-area" data-area="' + esc(area) + '">' +
+          "💬 WhatsApp " + esc(area) + " route</button>" +
+      "</div>" +
+      '<div class="cards">' + items.map(pointCard).join("") + "</div>" +
+    "</section>";
+  });
+
+  $("groups").innerHTML = html;
+  $("emptyState").hidden = list.length !== 0;
+  $("countLine").textContent = t("showing") + " " + list.length + " " + t("ofPoints") + " " + points.length + " " + t("pointsWord");
+
+  /* Refresh area datalist for the form */
+  var areas = {};
+  points.forEach(function (p) { if (p.area) areas[p.area.trim()] = true; });
+  $("areaList").innerHTML = Object.keys(areas).sort()
+    .map(function (a) { return '<option value="' + esc(a) + '">'; }).join("");
+}
+
+function renderExtras() {
+  var urgent = points.filter(function(p){return p.status!=="delivered" && p.priority==="high";})
+    .sort(function(a,b){return String(a.area).localeCompare(String(b.area));});
+  $("alertsList").innerHTML = urgent.length ? urgent.map(function(p){
+    return '<div class="alert-item"><span>🔴 <b>'+esc(p.name)+'</b> · '+esc(p.area)+
+      (p.volunteer?' · 👤 '+esc(p.volunteer):"")+'</span><b>'+esc(p.blankets)+' 🧣</b></div>';
+  }).join("") : '<p class="hint">✅ Koi urgent pending point nahi hai.</p>';
+
+  var byArea = {};
+  points.forEach(function(p){
+    var a=(p.area||"Other").trim()||"Other";
+    if(!byArea[a]) byArea[a]={need:0,done:0};
+    byArea[a].need += Number(p.blankets)||0;
+    if(p.status==="delivered") byArea[a].done += Number(p.blankets)||0;
+  });
+  $("areaChart").innerHTML = Object.keys(byArea).sort().map(function(a){
+    var d=byArea[a], pct=d.need?Math.round(d.done/d.need*100):0;
+    return '<div class="chart-row"><span>📍 '+esc(a)+'</span><div class="chart-bar"><div style="width:'+pct+'%"></div></div><span>'+d.done+'/'+d.need+' · '+pct+'%</span></div>';
+  }).join("") || '<p class="hint">No data yet.</p>';
+
+  var route = sortedPending(points);
+  $("routeOrder").innerHTML = route.length ? route.map(function(p){
+    return '<li><b>'+esc(p.name)+'</b> — '+esc(p.area)+' · '+esc(p.blankets)+' blankets · '+
+      (PRIORITY_LABEL[p.priority]||esc(p.priority))+(p.volunteer?' · 👤 '+esc(p.volunteer):"")+
+      '<br><span class="area-meta">'+esc(p.address)+'</span></li>';
+  }).join("") : '<li>🎉 Sab delivered ho gaya!</li>';
+
+  var vols={}; points.forEach(function(p){ if(p.volunteer) vols[p.volunteer]=true; });
+  var cur=$("volunteerFilter").value;
+  $("volunteerFilter").innerHTML='<option value="all">All · Sab</option>'+Object.keys(vols).sort().map(function(v){
+    return '<option value="'+esc(v)+'">'+esc(v)+'</option>';}).join("");
+  $("volunteerFilter").value = vols[cur] ? cur : "all";
+  $("volList").innerHTML=Object.keys(vols).sort().map(function(v){return '<option value="'+esc(v)+'">';}).join("");
+}
+function render() {
+  renderDashboard();
+  renderExtras();
+  renderList();
+}
+
+/* ---------- Route text for WhatsApp / copy ---------- */
+function routeText(list, title) {
+  var pending = list.filter(function (p) { return p.status !== "delivered"; });
+  var grouped = groupByArea(pending);
+  var total = 0;
+  pending.forEach(function (p) { total += Number(p.blankets) || 0; });
+
+  var lines = [];
+  lines.push("🧣 *Kambal Dost — " + title + "*");
+  lines.push("Pending: " + pending.length + " point(s), " + total + " blankets");
+  var mapsUrl = mapsRouteUrl(list);
+  if (mapsUrl) lines.push("🗺️ Maps route (top " + Math.min(8, pending.length) + " pending): " + mapsUrl);
+  lines.push("");
+  grouped.order.forEach(function (area) {
+    lines.push("*📍 " + area + "*");
+    grouped.groups[area].forEach(function (p, i) {
+      lines.push((i + 1) + ". " + p.name + " — " + p.blankets + " blankets (" +
+        String(p.priority).toUpperCase() + ")");
+      lines.push("   " + p.address);
+      if (p.volunteer) lines.push("   👤 Volunteer: " + p.volunteer);
+      if (p.phone) lines.push("   📞 " + p.phone);
+    });
+    lines.push("");
+  });
+  if (pending.length === 0) lines.push("Sab delivered ho gaya! 🎉");
+  lines.push("— Kambal Dost, Winter Hacks");
+  return lines.join("\n");
+}
+
+function shareWhatsApp(text) {
+  var url = "https://wa.me/?text=" + encodeURIComponent(text);
+  window.open(url, "_blank", "noopener");
+}
+
+/* ---------- Form: add / edit ---------- */
+function resetForm() {
+  $("pointForm").reset();
+  $("fId").value = "";
+  $("fBlankets").value = 10;
+  $("fPriority").value = "medium";
+  $("fVolunteer").value = "";
+  $("fProof").value = "";
+  $("formTitle").textContent = t("formTitle");
+  $("submitBtn").textContent = t("submitAdd");
+  $("cancelEditBtn").hidden = true;
+}
+
+$("pointForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var name = $("fName").value.trim();
+  var area = $("fArea").value.trim();
+  var address = $("fAddress").value.trim();
+  var blankets = parseInt($("fBlankets").value, 10);
+  var priority = $("fPriority").value;
+  var phone = $("fPhone").value.trim();
+  var volunteer = $("fVolunteer").value.trim();
+  var proofNote = $("fProof").value.trim();
+  var id = $("fId").value;
+
+  if (!name || !area || !address) { toast("⚠️ Name, area aur address zaroor bharo."); return; }
+  if (!blankets || blankets < 1) { toast("⚠️ Blankets kam se kam 1 rakho."); return; }
+
+  if (id) {
+    points = points.map(function (p) {
+      if (p.id !== id) return p;
+      return { id: p.id, name: name, area: area, address: address,
+               blankets: blankets, priority: priority, phone: phone, status: p.status,
+               volunteer: volunteer, proofNote: proofNote, deliveredAt: p.deliveredAt || "" };
+    });
+    toast("✏️ Point update ho gaya: " + name);
+  } else {
+    points.unshift({
+      id: uid(), name: name, area: area, address: address,
+      blankets: blankets, priority: priority, phone: phone, status: "pending",
+      volunteer: volunteer, proofNote: proofNote, deliveredAt: ""
+    });
+    toast("✅ Point add ho gaya: " + name + " (" + blankets + " blankets)");
+  }
+  savePoints();
+  resetForm();
+  render();
+});
+
+$("cancelEditBtn").addEventListener("click", resetForm);
+
+/* ---------- Card actions (event delegation) ---------- */
+$("groups").addEventListener("click", function (e) {
+  var btn = e.target.closest("[data-action]");
+  if (!btn) return;
+  var action = btn.getAttribute("data-action");
+  var id = btn.getAttribute("data-id");
+
+  if (action === "share-area") {
+    var area = btn.getAttribute("data-area");
+    var inArea = points.filter(function (p) { return (p.area || "").trim() === area; });
+    shareWhatsApp(routeText(inArea, area + " route"));
+    return;
+  }
+
+  var point = null;
+  points.forEach(function (p) { if (p.id === id) point = p; });
+  if (!point) return;
+
+  if (action === "toggle") {
+    if (point.status === "delivered") {
+      point.status = "pending"; point.deliveredAt = "";
+    } else {
+      point.status = "delivered";
+      point.deliveredAt = new Date().toISOString();
+      if (!point.proofNote) {
+        var note = window.prompt("Delivery proof note (optional) — e.g. Photo liya, guard ko diya:", "");
+        if (note) point.proofNote = note.trim();
+      }
+    }
+    savePoints(); render();
+    toast(point.status === "delivered"
+      ? "🎉 Delivered: " + point.name + " — " + point.blankets + " blankets pahunch gaye!"
+      : "↩ Pending mark kiya: " + point.name);
+  } else if (action === "edit") {
+    $("fId").value = point.id;
+    $("fName").value = point.name;
+    $("fArea").value = point.area;
+    $("fAddress").value = point.address;
+    $("fBlankets").value = point.blankets;
+    $("fPriority").value = point.priority;
+    $("fPhone").value = point.phone || "";
+    $("fVolunteer").value = point.volunteer || "";
+    $("fProof").value = point.proofNote || "";
+    $("formTitle").textContent = t("editTitle");
+    $("submitBtn").textContent = t("saveChanges");
+    $("cancelEditBtn").hidden = false;
+    document.getElementById("add-point").scrollIntoView({ behavior: "smooth" });
+    $("fName").focus();
+  } else if (action === "delete") {
+    if (!window.confirm("Delete this point?\n\n" + point.name + " (" + point.area + ")")) return;
+    points = points.filter(function (p) { return p.id !== id; });
+    savePoints(); render();
+    toast("🗑 Point delete ho gaya: " + point.name);
+  }
+});
+
+/* ---------- Toolbar / filters ---------- */
+["searchInput", "statusFilter", "priorityFilter", "volunteerFilter"].forEach(function (id) {
+  $(id).addEventListener("input", renderList);
+  $(id).addEventListener("change", renderList);
+});
+
+function sharePending() {
+  shareWhatsApp(routeText(points, "Aaj ka pending route"));
+}
+$("sharePendingBtn").addEventListener("click", sharePending);
+$("shareAllBtn").addEventListener("click", sharePending);
+
+$("copyRouteBtn").addEventListener("click", function () {
+  var text = routeText(points, "Aaj ka pending route");
+  function done() { toast("📋 Route copy ho gaya — kahin bhi paste karo."); }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else {
+    fallbackCopy(text); done();
+  }
+});
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed"; ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+  document.body.removeChild(ta);
+}
+
+$("resetBtn").addEventListener("click", function () {
+  if (!window.confirm("Reset to sample Mumbai data?\nYour current points on this device will be replaced.")) return;
+  points = SAMPLE_POINTS.map(function (p) {
+    var c = Object.assign({}, p);
+    c.volunteer = SAMPLE_VOLUNTEERS[c.id] || "";
+    c.proofNote = c.status === "delivered" ? "Sample delivery confirmed" : "";
+    c.deliveredAt = c.status === "delivered" ? new Date().toISOString() : "";
+    return c;
+  });
+  savePoints(); resetForm(); render();
+  toast("↺ Sample data wapas aa gaya.");
+});
+
+$("stockInput").addEventListener("input", function(){
+  var v=parseInt(this.value,10); stockTotal=isNaN(v)||v<0?0:v;
+  try{localStorage.setItem(STOCK_KEY,String(stockTotal));}catch(e){}
+  renderDashboard();
+});
+$("langBtn").addEventListener("click", function(){
+  lang = lang==="en" ? "hi" : "en";
+  try{localStorage.setItem(LANG_KEY,lang);}catch(e){}
+  applyLang(); render(); toast(lang==="hi" ? "🌐 हिंदी" : "🌐 English");
+});
+function exportCSV(){
+  var head=["Name","Area","Address","Blankets","Priority","Status","Volunteer","Phone","Proof note","Delivered at"];
+  function cell(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }
+  var rows=points.map(function(p){return [p.name,p.area,p.address,p.blankets,p.priority,p.status,p.volunteer||"",p.phone||"",p.proofNote||"",p.deliveredAt||""].map(cell).join(",");});
+  var blob=new Blob(["\ufeff"+head.map(cell).join(",")+"\n"+rows.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob);
+  a.download="kambal-dost-points.csv"; document.body.appendChild(a); a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+  toast("⬇ CSV export ho gaya.");
+}
+$("exportBtn").addEventListener("click", exportCSV);
+$("printBtn").addEventListener("click", function(){ window.print(); });
+$("mapsPendingBtn").addEventListener("click", function(){ openMapsRoute(points); });
+$("mapsAllBtn").addEventListener("click", function(){ openMapsRoute(points); });
+
+/* ---------- First paint ---------- */
+applyLang();
+render();
+loadWeather();
+</script>
+</body>
+</html>

@@ -1,0 +1,214 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Kambal Dost — blanket-drive coordinator for winter volunteers.
+  S3 + CloudFront static hosting, API Gateway (HTTP API) + Lambda backend,
+  DynamoDB storage. Deploy with AWS SAM: sam build && sam deploy --guided
+
+Parameters:
+  StageName:
+    Type: String
+    Default: prod
+    Description: Deployment stage name used in resource naming.
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 15
+    MemorySize: 256
+    Environment:
+      Variables:
+        TABLE_NAME: !Ref PointsTable
+
+Resources:
+  # ------------------------------------------------------------------
+  # Storage: one DynamoDB table for delivery points.
+  # Partition key only — drive-scale data (hundreds of points),
+  # list view is a single Scan, area grouping happens in the client.
+  # ------------------------------------------------------------------
+  PointsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      PointInTimeRecoverySpecification:
+        PointInTimeRecoveryEnabled: true
+      Tags:
+        - Key: Project
+          Value: kambal-dost
+
+  # ------------------------------------------------------------------
+  # API: HTTP API in front of the Lambda functions.
+  # CORS is open for the hackathon demo; lock AllowOrigins down to the
+  # CloudFront domain before any real public launch.
+  # ------------------------------------------------------------------
+  KambalApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      StageName: !Ref StageName
+      CorsConfiguration:
+        AllowOrigins:
+          - "*"
+        AllowMethods:
+          - GET
+          - POST
+          - PUT
+          - DELETE
+          - OPTIONS
+        AllowHeaders:
+          - Content-Type
+        MaxAge: 300
+
+  ListPointsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.listPoints
+      Description: GET /points — list all blanket delivery points
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref PointsTable
+      Events:
+        ListPoints:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KambalApi
+            Path: /points
+            Method: GET
+
+  CreatePointFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.createPoint
+      Description: POST /points — add a blanket delivery point
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: !Ref PointsTable
+      Events:
+        CreatePoint:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KambalApi
+            Path: /points
+            Method: POST
+
+  UpdatePointFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.updatePoint
+      Description: PUT /points/{id} — update a point (e.g. mark delivered)
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: !Ref PointsTable
+      Events:
+        UpdatePoint:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KambalApi
+            Path: /points/{id}
+            Method: PUT
+
+  DeletePointFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.deletePoint
+      Description: DELETE /points/{id} — remove a delivery point
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: !Ref PointsTable
+      Events:
+        DeletePoint:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref KambalApi
+            Path: /points/{id}
+            Method: DELETE
+
+  # ------------------------------------------------------------------
+  # Static hosting: S3 website bucket for index.html.
+  # After deploy, upload the front-end:
+  #   aws s3 cp index.html s3://<WebsiteBucketName>/index.html
+  # ------------------------------------------------------------------
+  WebsiteBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: index.html
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: false
+        BlockPublicPolicy: false
+        IgnorePublicAcls: false
+        RestrictPublicBuckets: false
+      Tags:
+        - Key: Project
+          Value: kambal-dost
+
+  WebsiteBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref WebsiteBucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Sid: PublicReadForWebsite
+            Effect: Allow
+            Principal: "*"
+            Action: s3:GetObject
+            Resource: !Sub "${WebsiteBucket.Arn}/*"
+
+  # CloudFront in front of the bucket: HTTPS + caching for volunteers
+  # on slow mobile networks. (For a production launch, switch the
+  # origin to Origin Access Control and make the bucket private.)
+  WebsiteDistribution:
+    Type: AWS::CloudFront::Distribution
+    Properties:
+      DistributionConfig:
+        Enabled: true
+        Comment: Kambal Dost static site
+        DefaultRootObject: index.html
+        Origins:
+          - Id: WebsiteBucketOrigin
+            DomainName: !GetAtt WebsiteBucket.RegionalDomainName
+            S3OriginConfig:
+              OriginAccessIdentity: ""
+        DefaultCacheBehavior:
+          TargetOriginId: WebsiteBucketOrigin
+          ViewerProtocolPolicy: redirect-to-https
+          AllowedMethods:
+            - GET
+            - HEAD
+          CachedMethods:
+            - GET
+            - HEAD
+          Compress: true
+          ForwardedValues:
+            QueryString: false
+            Cookies:
+              Forward: none
+        PriceClass: PriceClass_200
+
+Outputs:
+  WebsiteBucketName:
+    Description: Upload index.html here after deploy
+    Value: !Ref WebsiteBucket
+  WebsiteUrl:
+    Description: S3 website endpoint
+    Value: !GetAtt WebsiteBucket.WebsiteURL
+  CloudFrontUrl:
+    Description: Public HTTPS URL of the app
+    Value: !Sub "https://${WebsiteDistribution.DomainName}"
+  ApiUrl:
+    Description: Base URL of the points API (append /points)
+    Value: !Sub "https://${KambalApi}.execute-api.${AWS::Region}.amazonaws.com/${StageName}"
+  PointsTableName:
+    Description: DynamoDB table storing delivery points
+    Value: !Ref PointsTable
